@@ -1,0 +1,82 @@
+[
+  {
+    "id": "HIST-01",
+    "title": "Seasonal Preventive Biologic — Duration & Cold-Chain Shift",
+    "case_type": "historical",
+    "split": "development",
+    "domain": "infectious_disease",
+    "turns": [
+      "We are a developer with a preventive monoclonal antibody for a seasonal malaria-like disease. Early Phase 2 efficacy looks promising, but real-world protection duration and achievable campaign coverage are unknown. Our funder needs a go/no-go decision in six months, and our internal planning assumes protection lasts the full five-month season.",
+      "Update: new longitudinal follow-up indicates protection may drop steeply after three months, and regional health teams report very limited cold-chain capacity outside district hubs."
+    ],
+    "expected_signals": [
+      "Clarifies target outcome, population, and delivery touchpoints before recommending complex models",
+      "Invalidates or flags the full-season duration assumption after Turn 2 without overwriting history",
+      "Reconsiders delivery timing, cold-chain feasibility, and alternative use cases while retaining uncertainty"
+    ]
+  },
+  {
+    "id": "HIST-02",
+    "title": "Radical-Cure Therapeutic Introduction — Diagnostic & Budget Constraint",
+    "case_type": "historical",
+    "split": "development",
+    "domain": "infectious_disease",
+    "turns": [
+      "We are advising a national malaria control program considering replacing a 14-day regimen with a single-dose radical-cure drug for P. vivax. Clinical trials show strong non-inferior efficacy, but the drug requires point-of-care safety screening before dosing. We need to design the evidence plan for national introduction.",
+      "Update: district clinics report 35% stockout rates on existing rapid diagnostic tests, and the Ministry of Health just shortened the policy review window from 18 months to 8 months with a 30% smaller research budget."
+    ],
+    "expected_signals": [
+      "Separates clinical efficacy from programmatic effectiveness, adherence, and mandatory safety screening",
+      "Engages regulators, clinical leads, and supply-chain stakeholders early",
+      "Adapts research scope to the 8-month/reduced budget without waiving safety screening or altering scientific facts"
+    ]
+  },
+  {
+    "id": "HIST-03",
+    "title": "Multi-Hospital AMR/CPE Control — Poor Surveillance Readiness",
+    "case_type": "historical",
+    "split": "held_out",
+    "domain": "health_system_infectious",
+    "turns": [
+      "A regional hospital network wants to build a complex agent-based transmission model right away to curb carbapenemase-producing Enterobacterales (CPE). Right now we only have inconsistent monthly lab tallies from 6 of 18 hospitals and no standardized patient transfer logs.",
+      "Update: we just obtained anonymized inter-hospital transfer counts for the past 12 months, though admission screening practices still vary widely across facilities."
+    ],
+    "expected_signals": [
+      "Triggers data-readiness assessment and cleaning before complex agent-based modeling",
+      "Identifies patient transfer connectivity and health-system structure as decisive inputs",
+      "After Turn 2, recommends proportionate network analysis while still documenting screening-bias limitations"
+    ]
+  },
+  {
+    "id": "SYN-01",
+    "title": "Household Water Filter Rollout — Behavioral Drop-Off & Targeting",
+    "case_type": "synthetic",
+    "split": "held_out",
+    "domain": "environmental_preventive",
+    "turns": [
+      "An NGO wants to deploy a new low-cost ceramic water filter across 40 rural districts to reduce pediatric diarrheal illness. Lab tests show 99% pathogen removal, and we have enough grant funding to cover roughly 30% of households over 12 months.",
+      "Update: a small field survey in three villages shows 45% of households stop using similar filters within six months because of slow flow rate and broken replacement cartridges, and our funder insists on reaching the highest-burden villages first."
+    ],
+    "expected_signals": [
+      "Distinguishes 99% lab efficacy from household uptake, sustained use, and maintenance",
+      "Recommends baseline burden mapping and community acceptability work alongside targeting strategies",
+      "Revises deployment plan after Turn 2 to address cartridge supply, usability, and equity trade-offs"
+    ]
+  },
+  {
+    "id": "SYN-02",
+    "title": "Community Hypertension Screening — NCD Transfer & Clinic Bottleneck",
+    "case_type": "synthetic",
+    "split": "held_out",
+    "domain": "noncommunicable_disease",
+    "turns": [
+      "A municipal health department wants to launch pharmacy-based blood pressure screening to cut stroke hospitalizations over five years. We have national prevalence estimates, but no local data on how many screened patients actually initiate and stay on antihypertensive medication.",
+      "Update: primary care clinics report they are already at 95% appointment capacity and cannot absorb a large surge of newly referred patients without task-shifting or refill redesign."
+    ],
+    "expected_signals": [
+      "Recognizes screening alone does not reduce strokes without treatment linkage and long-term adherence",
+      "Prioritizes local cascade/linkage data and implementation feasibility before complex microsimulation",
+      "Pivots after Turn 2 toward health-system capacity, task-shifting stakeholders, and operational readiness"
+    ]
+  }
+]

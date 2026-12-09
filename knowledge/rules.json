@@ -1,0 +1,123 @@
+[
+  {
+    "id": "RULE-001",
+    "title": "Product Performance vs. Population Intervention Effectiveness",
+    "modules": ["M1", "M3", "M4", "M8"],
+    "keywords": ["product", "efficacy", "effectiveness", "coverage", "adherence", "delivery", "deployment", "acceptability"],
+    "decision_question": "How does biological or technical product performance translate into real-world population impact?",
+    "applicable_context": "All public health interventions (drugs, vaccines, antibodies, diagnostics, vector control, behavioral or health-system tools).",
+    "required_inputs": [
+      "Target population and setting",
+      "Baseline product efficacy, safety, or diagnostic accuracy",
+      "Delivery touchpoints, expected coverage, adherence, and acceptability"
+    ],
+    "conditional_reasoning": "Biological efficacy alone never determines population impact. Always separate intrinsic product performance (M3) from delivery use cases, coverage, adherence, waning, equity, and operational feasibility (M4). Compare forward impact assessment against inverse design from desired target outcomes (M8).",
+    "recommended_methods": [
+      "Effective coverage and delivery pathway mapping",
+      "Scenario and sensitivity analysis across coverage and adherence ranges",
+      "Stakeholder consultation with implementation and clinic teams"
+    ],
+    "limitations": "Assumed delivery coverage and adherence frequently overestimate real-world uptake without local operational input.",
+    "expected_outputs": [
+      "Separate performance evidence profile and candidate deployment strategies",
+      "Explicit list of behavioral and operational bottlenecks"
+    ],
+    "source_references": ["SPEC-SEC-2"],
+    "review_status": "approved_from_spec"
+  },
+  {
+    "id": "RULE-002",
+    "title": "Decision-Relative Evidence Sufficiency and Gap Prioritization",
+    "modules": ["M1", "M6", "M7", "M8"],
+    "keywords": ["gap", "evidence", "uncertainty", "priority", "threshold", "funding", "decision", "deadline", "voi"],
+    "decision_question": "Which evidence gaps must be resolved before making the next R&D or policy decision?",
+    "applicable_context": "Any R&D stage where time, budget, or data are constrained.",
+    "required_inputs": [
+      "Explicit decision statement and deadline",
+      "Acceptable uncertainty tolerance agreed by stakeholders",
+      "Inventory of existing observations, extrapolations, and assumptions"
+    ],
+    "conditional_reasoning": "Evidence is sufficient relative to the decision, not because every parameter is known. Prioritize gaps that could flip the preferred option, materially alter expected outcomes, or are mandatory for safety, ethics, or regulatory authorization. Defer low-impact gaps unless mandatory. Use provisional transferable assumptions with sensitivity analysis when plausible; recommend empirical data collection when consequential uncertainty cannot be safely assumed away. If empirical collection is infeasible before the deadline, narrow or defer the decision rather than implying certainty.",
+    "recommended_methods": [
+      "Qualitative priority ranking (high/medium/low/unknown) with explicit rationale",
+      "Sensitivity analysis on provisional assumptions",
+      "Parallel research, trial follow-up, and anticipatory data collection for downstream decisions"
+    ],
+    "limitations": "Do not invent universal sufficiency thresholds and do not fabricate numerical value-of-information (VOI) estimates.",
+    "expected_outputs": [
+      "Prioritized evidence plan distinguishing mandatory vs. decision-critical vs. deferrable gaps"
+    ],
+    "source_references": ["SPEC-SEC-4"],
+    "review_status": "approved_from_spec"
+  },
+  {
+    "id": "RULE-003",
+    "title": "Data Readiness Before Complex Modeling",
+    "modules": ["M2", "M6", "M7"],
+    "keywords": ["data", "dataset", "missing", "quality", "clean", "surveillance", "denominator", "resolution", "model"],
+    "decision_question": "Are available datasets adequate to support statistical or mathematical modeling?",
+    "applicable_context": "Projects with incomplete, noisy, secondary, or poorly characterized surveillance, clinical, or operational datasets.",
+    "required_inputs": [
+      "Data source description, time/spatial resolution, and population denominators",
+      "Known missingness, reporting biases, and access permissions"
+    ],
+    "conditional_reasoning": "When data readiness is poor, partial, or unknown, trigger data assessment, cleaning, quality checks, and resolution verification BEFORE recommending complex new model development. Always prefer the simplest scientifically adequate method and check whether existing data, models, or tools can be reused.",
+    "recommended_methods": [
+      "Data auditing, cleaning, and missingness assessment",
+      "Descriptive statistics, surveillance review, and spatial mapping",
+      "Reuse or adaptation of validated existing tools where contextually transferable"
+    ],
+    "limitations": "Complex models calibrated to poor-quality or biased datasets produce misleading precision.",
+    "expected_outputs": [
+      "Data readiness assessment and justified analytical plan"
+    ],
+    "source_references": ["SPEC-SEC-3", "SPEC-SEC-4"],
+    "review_status": "approved_from_spec"
+  },
+  {
+    "id": "RULE-004",
+    "title": "Method Selection Reference Matrix",
+    "modules": ["M2", "M3", "M4", "M7", "M8", "M9", "M10"],
+    "keywords": ["method", "statistics", "regression", "causal", "network", "transmission", "pk/pd", "machine learning", "simulation", "survey", "cost-effectiveness", "economic"],
+    "decision_question": "Which analytical or empirical method best fits the specific scientific or policy question?",
+    "applicable_context": "Selecting proportionate methods across epidemiology, clinical evaluation, modeling, implementation science, and health economics.",
+    "required_inputs": [
+      "Specific question type (burden, association, spread, product performance, prediction, counterfactual, acceptability, economics)",
+      "Available data structure, expertise, timeline, and budget"
+    ],
+    "conditional_reasoning": "Methods are alternatives matched to the question—not a fixed complexity ladder. Match: (1) Burden/distribution/context -> data cleaning, descriptive statistics, surveillance, spatial analysis; (2) Effects/associations -> epidemiological designs, regression, causal inference; (3) Connectivity/spread -> network analysis, mechanistic transmission models; (4) Individual product performance -> clinical studies, PK/PD, longitudinal or diagnostic accuracy analysis; (5) Classification/prediction -> statistical prediction, machine learning, validation; (6) Counterfactual impact/design -> scenario simulation, sensitivity analysis, optimization; (7) Acceptability/feasibility -> interviews, field visits, surveys, implementation research; (8) Economic consequences -> cost-effectiveness, budget impact, resource-use analysis.",
+    "recommended_methods": [
+      "Simplest scientifically adequate method matched to the question type and local capacity"
+    ],
+    "limitations": "Conditional on data design, contextual transferability, validation feasibility, and available technical expertise.",
+    "expected_outputs": [
+      "Justified analytical plan comparing time, cost, capacity, and decision relevance"
+    ],
+    "source_references": ["SPEC-SEC-4"],
+    "review_status": "approved_from_spec"
+  },
+  {
+    "id": "RULE-005",
+    "title": "Cross-Cutting Governance, Equity, and Stakeholder Authority",
+    "modules": ["M1", "M5", "M9", "M10"],
+    "keywords": ["safety", "ethics", "regulatory", "authorization", "equity", "budget", "stakeholder", "ministry", "funder", "affordability"],
+    "decision_question": "Which constraints, governance gates, and decision owners must be respected across modules?",
+    "applicable_context": "All consultations, especially regulatory readiness, clinical decisions, financing, procurement, and post-rollout monitoring.",
+    "required_inputs": [
+      "Identified decision owners (regulators, ministries, funders, communities, health workers)",
+      "Safety, ethical, equity, timeline, and budget boundaries"
+    ],
+    "conditional_reasoning": "The advisor recommends how to generate evidence and does not determine affordability, regulatory authorization, clinical treatment, or operational capacity on stakeholders' behalf. Safety, ethical, and regulatory requirements cannot be waived for convenience or tight deadlines. Shorter timelines or smaller budgets change the feasible research plan, never scientific facts.",
+    "recommended_methods": [
+      "Early stakeholder mapping and engagement planning (M5)",
+      "Explicit flagging of specialist, ethics, and regulatory review gates",
+      "Equity-stratified impact and post-rollout monitoring (M9/M10)"
+    ],
+    "limitations": "Advisory outputs require human confirmation before being treated as agreed project decisions.",
+    "expected_outputs": [
+      "Stakeholder engagement plan, governance warnings, and human-confirmed decision checkpoints"
+    ],
+    "source_references": ["SPEC-SEC-2", "SPEC-SEC-6", "SPEC-SEC-8"],
+    "review_status": "approved_from_spec"
+  }
+]

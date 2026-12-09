@@ -1,0 +1,158 @@
+[
+  {
+    "id": "CASE-001",
+    "title": "Healthcare-Associated AMR / CPE Control",
+    "modules": ["M2", "M4", "M5", "M7", "M8"],
+    "keywords": ["amr", "cpe", "hospital", "infection control", "antimicrobial", "network", "patient transfer", "health system", "nosocomial"],
+    "decision_question": "How should infection prevention and control resources be targeted across connected healthcare facilities to limit antimicrobial-resistant pathogen spread?",
+    "applicable_context": "Healthcare-associated infections, antimicrobial resistance (AMR), carbapenemase-producing Enterobacterales (CPE), and multi-facility health systems.",
+    "required_inputs": [
+      "Inter-facility patient transfer records or referral structure",
+      "Facility-level surveillance, screening capacity, and baseline prevalence",
+      "Operational constraints of hospital infection-control teams"
+    ],
+    "conditional_reasoning": "When transmission depends on patient movement between hospitals and clinics, uniform facility policies can be inefficient. Characterize the patient transfer network and health-system structure first so targeted screening or control interventions focus on high-connectivity hubs and high-risk pathways.",
+    "recommended_methods": [
+      "Patient transfer network analysis",
+      "Health-system structure mapping",
+      "Targeted control scenario modeling and operational feasibility review"
+    ],
+    "limitations": "Expert-described reasoning stub; requires verified local transfer data, facility reporting completeness checks, and approved publication citations before citing empirical findings.",
+    "expected_outputs": [
+      "Network-informed targeting strategy for screening and infection control",
+      "Stakeholder engagement plan across facility administrators and infection-control teams"
+    ],
+    "source_references": [],
+    "review_status": "provisional_expert_stub_pending_citations"
+  },
+  {
+    "id": "CASE-002",
+    "title": "Tafenoquine Introduction for Malaria in Brazil",
+    "modules": ["M3", "M4", "M5", "M8", "M9"],
+    "keywords": ["tafenoquine", "malaria", "vivax", "brazil", "drug", "treatment", "radical cure", "g6pd", "economic", "therapeutic", "introduction"],
+    "decision_question": "What population-level health impact and economic consequences should guide the programmatic introduction of a new radical-cure therapeutic?",
+    "applicable_context": "Therapeutic introduction and scale-up of novel antimalarials (such as single-dose tafenoquine) within national treatment programs.",
+    "required_inputs": [
+      "Baseline case incidence, relapse burden, and existing standard-of-care adherence",
+      "Eligibility constraints, safety screening requirements, and treatment efficacy",
+      "Programmatic delivery costs, clinic readiness, and national policy stakeholder priorities"
+    ],
+    "conditional_reasoning": "Evaluating a new therapeutic requires linking clinical efficacy and safety eligibility to real-world adherence, diagnostic prerequisites, and regional transmission heterogeneity. Pair population-impact modeling with economic evaluation and health-system readiness assessment before rollout decisions.",
+    "recommended_methods": [
+      "Population-level transmission and impact modeling",
+      "Economic evaluation (cost-effectiveness and budget impact)",
+      "Implementation readiness and stakeholder consultation"
+    ],
+    "limitations": "Expert-described reasoning stub; add approved citations, regional caveats, and safety/diagnostic screening details before quoting specific numerical impact estimates.",
+    "expected_outputs": [
+      "Comparative population impact and economic trade-off profile",
+      "Programmatic introduction and translation readiness plan"
+    ],
+    "source_references": [],
+    "review_status": "provisional_expert_stub_pending_citations"
+  },
+  {
+    "id": "CASE-003",
+    "title": "Plasmodium vivax Serodiagnostics",
+    "modules": ["M3", "M4", "M6", "M7", "M9"],
+    "keywords": ["serology", "serodiagnostics", "diagnostic", "biomarker", "vivax", "malaria", "classification", "sensitivity", "specificity", "surveillance"],
+    "decision_question": "How should serological assays be evaluated, classified, and translated into operational public health surveillance or screen-and-treat tools?",
+    "applicable_context": "Diagnostic and serological surveillance tools for low-transmission settings, relapse risk detection, or exposure classification.",
+    "required_inputs": [
+      "Assay sensitivity, specificity, and antibody/biomarker kinetics over time",
+      "Reference standard dataset and target epidemiological setting",
+      "Intended operational use case (surveillance vs. individual-level intervention trigger)"
+    ],
+    "conditional_reasoning": "Diagnostic utility depends on both assay performance (biomarker kinetics and classification accuracy) and how results trigger action in the field. Assess longitudinal kinetics and classification thresholds alongside operational usability, lab/point-of-care workflow, and accessible analytical tools for end users.",
+    "recommended_methods": [
+      "Diagnostic accuracy and longitudinal biomarker kinetics analysis",
+      "Statistical classification and external validation",
+      "Development of accessible operational analysis tools"
+    ],
+    "limitations": "Expert-described reasoning stub; assay performance varies across transmission intensities and populations. Add approved citations before referencing empirical accuracy figures.",
+    "expected_outputs": [
+      "Validated diagnostic performance and classification framework",
+      "Operational deployment requirements and user-ready analytical workflow"
+    ],
+    "source_references": [],
+    "review_status": "provisional_expert_stub_pending_citations"
+  },
+  {
+    "id": "CASE-004",
+    "title": "Malaria Monoclonal Antibodies",
+    "modules": ["M3", "M4", "M6", "M8"],
+    "keywords": ["monoclonal", "antibody", "antibodies", "duration", "waning", "trial", "target product profile", "tpp", "preventive", "malaria"],
+    "decision_question": "What target product characteristics, protection duration, and clinical trial designs are needed for a preventive monoclonal antibody to achieve meaningful impact?",
+    "applicable_context": "Early-to-mid-stage preventive biologics where efficacy, protection duration, dosing, and delivery feasibility are still evolving.",
+    "required_inputs": [
+      "Target population, seasonality, and desired population impact",
+      "Plausible efficacy and protection duration / pharmacokinetic waning profiles",
+      "Delivery touchpoints, cold-chain constraints, and trial endpoints"
+    ],
+    "conditional_reasoning": "Use both forward assessment (estimating impact from candidate product profiles) and inverse design (deriving minimum required efficacy and protection duration from target public health goals). Align early clinical trial designs to measure the exact parameters—especially durability and waning—that govern real-world deployment decisions.",
+    "recommended_methods": [
+      "Target product profile (TPP) scenario analysis and inverse design",
+      "PK/PD and protection-duration sensitivity analysis",
+      "Decision-informed clinical trial design and endpoint selection"
+    ],
+    "limitations": "Expert-described reasoning stub; early trial parameters carry high uncertainty regarding real-world dosing schedules and cost. Add approved citations before citing specific profiles.",
+    "expected_outputs": [
+      "Candidate product requirement thresholds (efficacy vs. duration trade-offs)",
+      "Prioritized clinical trial evidence plan"
+    ],
+    "source_references": [],
+    "review_status": "provisional_expert_stub_pending_citations"
+  },
+  {
+    "id": "CASE-005",
+    "title": "Seasonal Chemoprevention Deployment Optimization",
+    "modules": ["M4", "M5", "M6", "M8", "M10"],
+    "keywords": ["seasonal", "chemoprevention", "smc", "campaign", "coverage", "timing", "adherence", "deployment", "optimization", "malaria"],
+    "decision_question": "How should timing, delivery channels, and target groups be optimized for a seasonal preventive intervention under coverage and operational uncertainty?",
+    "applicable_context": "Seasonal preventive campaigns (chemoprevention, seasonal biologics, or vector-control distribution) in resource-constrained settings.",
+    "required_inputs": [
+      "Seasonal transmission timing and geographic burden profile",
+      "Candidate delivery channels, cycle frequency, and achievable coverage",
+      "Adherence drop-off across cycles and implementation team constraints"
+    ],
+    "conditional_reasoning": "Seasonal impact is highly sensitive to timing alignment, multi-cycle coverage drop-off, and local delivery constraints. Compare candidate use cases explicitly under coverage and adherence uncertainty rather than assuming idealized campaign execution, and involve implementation teams early.",
+    "recommended_methods": [
+      "Use-case and delivery-timing scenario optimization",
+      "Uncertainty and sensitivity analysis across coverage and adherence",
+      "Implementation research and post-rollout coverage monitoring"
+    ],
+    "limitations": "Expert-described reasoning stub; optimal timing shifts with climate variability and local health-worker capacity. Add approved citations before citing campaign impact figures.",
+    "expected_outputs": [
+      "Ranked seasonal deployment options with explicit uncertainty ranges",
+      "Post-rollout monitoring plan for coverage, equity, and discrepancy tracking"
+    ],
+    "source_references": [],
+    "review_status": "provisional_expert_stub_pending_citations"
+  },
+  {
+    "id": "CASE-006",
+    "title": "Indonesia Plasmodium vivax Research and Data Readiness",
+    "modules": ["M2", "M6", "M7"],
+    "keywords": ["indonesia", "vivax", "data readiness", "transferability", "adaptation", "surveillance", "cleaning", "context", "subnational"],
+    "decision_question": "How should local surveillance and clinical data readiness be assessed before adapting an existing epidemiological model to a new country context?",
+    "applicable_context": "Transferring existing epidemiological models or intervention evidence into new geographic settings with heterogeneous subnational data.",
+    "required_inputs": [
+      "Inventory of local surveillance, reporting completeness, and subnational granularity",
+      "Assumptions embedded in the candidate existing model",
+      "Local epidemiological and health-system differences compared to the model's origin setting"
+    ],
+    "conditional_reasoning": "Never assume an existing model transfers directly to a new setting. Audit data access, completeness, spatial/temporal resolution, and contextual differences first (M6 + M7). Only adapt or build new models once data limitations and transferable vs. local parameters are explicitly documented.",
+    "recommended_methods": [
+      "Data readiness and surveillance quality audit",
+      "Contextual transferability review of existing models and parameters",
+      "Targeted local data collection or descriptive analysis prior to full modeling"
+    ],
+    "limitations": "Expert-described reasoning stub; subnational heterogeneity can invalidate national-average assumptions. Add approved citations before quoting empirical country findings.",
+    "expected_outputs": [
+      "Data readiness report and contextual transferability checklist",
+      "Staged analytical plan prioritizing foundational data work before complex modeling"
+    ],
+    "source_references": [],
+    "review_status": "provisional_expert_stub_pending_citations"
+  }
+]
