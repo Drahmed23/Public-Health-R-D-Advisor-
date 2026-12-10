@@ -144,8 +144,27 @@ class GeminiAdvisorClient:
         api_key = os.getenv("GEMINI_API_KEY")
         if not api_key:
             raise ValueError("Missing GEMINI_API_KEY in your .env file.")
-        self.client = genai.Client(api_key=api_key)
-        self.model_name = model_name or os.getenv("GEMINI_MODEL", "gemini-4-hydrogen")
+
+        self.model_name = model_name or os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+
+        default_fallbacks = [
+            "gemini-3.6-flash",
+            "gemini-3.5-flash-lite",
+            "gemini-3.8-flash",
+            "gemini-3.1-flash-lite",
+            "gemini-4-hydrogen",
+        ]
+        self.model_candidates = [self.model_name] + [
+            m for m in default_fallbacks if m != self.model_name
+        ]
+
+        self.client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(
+                timeout=45_000,
+                retry_options=types.HttpRetryOptions(attempts=1),
+            ),
+        )
         self.system_prompt = (
             PROMPT_PATH.read_text(encoding="utf-8")
             if PROMPT_PATH.exists()
@@ -159,26 +178,39 @@ class GeminiAdvisorClient:
         system_instruction: str,
         temperature: float = 0.2,
     ):
-        """Calls Gemini with native JSON schema output and retries once on parse failure."""
         last_error = None
-        for attempt in range(2):
-            try:
-                response = self.client.models.generate_content(
-                    model=self.model_name,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        system_instruction=system_instruction,
-                        response_mime_type="application/json",
-                        response_schema=response_schema,
-                        temperature=temperature,
-                    ),
-                )
-                if response.parsed is not None:
-                    return response.parsed
-                return response_schema.model_validate_json(response.text)
-            except Exception as exc:
-                last_error = exc
-        raise RuntimeError(f"Gemini structured call failed after 2 attempts: {last_error}")
+        for model in self.model_candidates:
+            for attempt in range(2):
+                try:
+                    config_kwargs = {
+                        "system_instruction": system_instruction,
+                        "response_mime_type": "application/json",
+                        "response_schema": response_schema,
+                    }
+                    if "gemini-4" in model or "3.8-flash" in model or "3.6-flash" in model:
+                        config_kwargs["thinking_config"] = types.ThinkingConfig(
+                            thinking_level="LOW"
+                        )
+
+                    response = self.client.models.generate_content(
+                        model=model,
+                        contents=prompt,
+                        config=types.GenerateContentConfig(**config_kwargs),
+                    )
+                    self.model_name = model
+                    if response.parsed is not None:
+                        return response.parsed
+                    return response_schema.model_validate_json(response.text)
+                except Exception as exc:
+                    last_error = exc
+                    err = str(exc).lower()
+                    if any(k in err for k in ("503", "unavailable", "overloaded", "429")):
+                        if attempt == 0:
+                            time.sleep(2)
+                            continue
+                        break
+                    raise RuntimeError(f"Gemini structured call failed: {exc}") from exc
+        raise RuntimeError(f"Gemini structured call failed across models: {last_error}")
 
     def extract_updates(self, state: ProjectState, user_message: str) -> ExtractorOutput:
         extractor_instruction = (
