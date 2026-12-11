@@ -145,14 +145,14 @@ class GeminiAdvisorClient:
         if not api_key:
             raise ValueError("Missing GEMINI_API_KEY in your .env file.")
 
-        self.model_name = model_name or os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+        self.model_name = model_name or os.getenv("GEMINI_MODEL", "gemini-4-neon")
+        self.thinking_level = os.getenv("GEMINI_THINKING_LEVEL", "MEDIUM").upper()
 
         default_fallbacks = [
+            "gemini-4-neon",
+            "gemini-4-hydrogen",
             "gemini-3.6-flash",
             "gemini-3.5-flash-lite",
-            "gemini-3.8-flash",
-            "gemini-3.1-flash-lite",
-            "gemini-4-hydrogen",
         ]
         self.model_candidates = [self.model_name] + [
             m for m in default_fallbacks if m != self.model_name
@@ -161,7 +161,7 @@ class GeminiAdvisorClient:
         self.client = genai.Client(
             api_key=api_key,
             http_options=types.HttpOptions(
-                timeout=120_000,
+                timeout=180_000,
                 retry_options=types.HttpRetryOptions(attempts=1),
             ),
         )
@@ -188,8 +188,9 @@ class GeminiAdvisorClient:
                         "response_schema": response_schema,
                     }
                     if "gemini-4" in model or "3.8-flash" in model or "3.6-flash" in model:
+                        level = self.thinking_level if "gemini-4" in model else "LOW"
                         config_kwargs["thinking_config"] = types.ThinkingConfig(
-                            thinking_level="LOW"
+                            thinking_level=level
                         )
 
                     response = self.client.models.generate_content(
