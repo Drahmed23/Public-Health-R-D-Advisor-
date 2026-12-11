@@ -3,7 +3,6 @@ import os
 import time
 from pathlib import Path
 from typing import Literal, Optional
-
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -162,7 +161,7 @@ class GeminiAdvisorClient:
         self.client = genai.Client(
             api_key=api_key,
             http_options=types.HttpOptions(
-                timeout=45_000,
+                timeout=120_000,
                 retry_options=types.HttpRetryOptions(attempts=1),
             ),
         )
@@ -205,13 +204,14 @@ class GeminiAdvisorClient:
                 except Exception as exc:
                     last_error = exc
                     err = str(exc).lower()
+                    if any(k in err for k in ("504", "deadline", "timeout")):
+                        break
                     if any(k in err for k in ("503", "unavailable", "overloaded", "429")):
                         if attempt == 0:
                             time.sleep(2)
                             continue
                         break
                     raise RuntimeError(f"Gemini structured call failed: {exc}") from exc
-        raise RuntimeError(f"Gemini structured call failed across models: {last_error}")
 
     def extract_updates(self, state: ProjectState, user_message: str) -> ExtractorOutput:
         extractor_instruction = (
