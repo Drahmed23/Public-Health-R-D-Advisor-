@@ -1,4 +1,3 @@
-import json
 import os
 import time
 from pathlib import Path
@@ -24,6 +23,35 @@ from core.schema import (
 load_dotenv()
 
 PROMPT_PATH = Path("prompts/system_prompt.txt")
+
+SUMMARY_PHRASES = (
+    "summarize everything",
+    "summarise everything",
+    "full summary",
+    "final summary",
+    "executive summary",
+    "wrap up",
+    "conclude this consultation",
+    "conclude the consultation",
+)
+
+SUMMARY_MODE_SYSTEM_OVERRIDE = (
+    "\n\nSUMMARY & CONCLUSION MODE (ACTIVE FOR THIS TURN):\n"
+    "The user has asked to summarize everything and conclude the consultation.\n"
+    "1. Return an empty list ([]) for `questions`—do NOT ask further clarifying questions.\n"
+    "2. Leave `gap_updates`, `action_updates`, and `decision_updates` empty unless a critical "
+    "unrecorded safety gate is missing.\n"
+    "3. Write a clear, structured executive conclusion in `summary` using concise Markdown "
+    "sections covering:\n"
+    "   - **Objective & Active Constraints**\n"
+    "   - **Key Evidence & Assumptions** (citing exact EV- and AS- IDs, noting invalidated/superseded items)\n"
+    "   - **Priority Open Gaps** (citing exact GAP- IDs and highlighting mandatory gates)\n"
+    "   - **Recommended Next Actions & Parallel Workstreams** (citing exact ACT- IDs)\n"
+    "   - **Decision Options & Confirmation Status** (citing exact DEC- IDs)\n"
+    "   - **Remaining Uncertainties & Next Milestone**\n"
+    "4. Keep all mandatory safety, ethical, privacy, and regulatory boundaries in `warnings`, "
+    "and never invent unconfirmed thresholds or treat pending decisions as confirmed."
+)
 
 
 # ---------- Gemini-Safe Structured Output Contracts ----------
@@ -106,10 +134,18 @@ class DecisionDraft(BaseModel):
 
 
 class AdvisorOutput(BaseModel):
-    summary: str = Field(description="Concise, human-readable methodological advice")
+    summary: str = Field(
+        description=(
+            "Concise, human-readable methodological advice, or a structured executive "
+            "summary and conclusion when summary mode is requested"
+        )
+    )
     questions: list[str] = Field(
         default_factory=list,
-        description="1 to 3 highest-impact clarifying questions needed for the next step",
+        description=(
+            "Up to 3 highest-impact clarifying questions needed for the next step. "
+            "Return an empty list [] when the user asks to summarize everything or conclude."
+        ),
     )
     gap_updates: list[GapDraft] = Field(default_factory=list)
     action_updates: list[ActionDraft] = Field(default_factory=list)
@@ -135,6 +171,11 @@ def _next_id(existing_ids: list[str], prefix: str) -> str:
             except (IndexError, ValueError):
                 pass
     return f"{prefix}-{max_num + 1:03d}"
+
+
+def _is_summary_request(user_message: str) -> bool:
+    lowered = user_message.lower()
+    return any(phrase in lowered for phrase in SUMMARY_PHRASES)
 
 
 # ---------- Gemini Client ----------
@@ -214,6 +255,8 @@ class GeminiAdvisorClient:
                         break
                     raise RuntimeError(f"Gemini structured call failed: {exc}") from exc
 
+        raise RuntimeError(f"All Gemini fallback models failed: {last_error}")
+
     def extract_updates(self, state: ProjectState, user_message: str) -> ExtractorOutput:
         extractor_instruction = (
             "You are a strict public health state extractor. Extract ONLY facts, constraints, "
@@ -239,7 +282,24 @@ class GeminiAdvisorClient:
         user_message: str,
         knowledge_context: str = "",
         flagged_ids: Optional[list[str]] = None,
+        summary_mode: bool = False,
     ) -> AdvisorOutput:
+        if summary_mode:
+            system_instruction = self.system_prompt + SUMMARY_MODE_SYSTEM_OVERRIDE
+            task_instruction = (
+                "Synthesize the ENTIRE project state above into a clear, stakeholder-ready "
+                "executive summary and conclusion. Reference exact existing EV-, AS-, GAP-, "
+                "ACT-, and DEC- IDs. Return an empty list [] for `questions` and do not add "
+                "duplicate gaps, actions, or decisions."
+            )
+        else:
+            system_instruction = self.system_prompt
+            task_instruction = (
+                "Provide focused advice, 1-3 high-impact clarifying questions, and only NEW gaps, "
+                "actions, or provisional decision proposals not already in the state. Reference only "
+                "exact existing IDs from the state above."
+            )
+
         prompt = (
             f"ACTIVE MODULES (selected deterministically): {state.session.active_modules}\n"
             f"RECORDS FLAGGED FOR REVIEW THIS TURN: {flagged_ids or []}\n\n"
@@ -247,14 +307,12 @@ class GeminiAdvisorClient:
             f"{knowledge_context or 'None retrieved yet.'}\n\n"
             f"UPDATED PROJECT STATE:\n{state.model_dump_json(indent=2)}\n\n"
             f"LATEST USER MESSAGE:\n{user_message}\n\n"
-            "Provide focused advice, 1-3 high-impact clarifying questions, and only NEW gaps, "
-            "actions, or provisional decision proposals not already in the state. Reference only "
-            "exact existing IDs from the state above."
+            f"{task_instruction}"
         )
         return self._call_structured(
             prompt=prompt,
             response_schema=AdvisorOutput,
-            system_instruction=self.system_prompt,
+            system_instruction=system_instruction,
             temperature=0.2,
         )
 
@@ -266,13 +324,31 @@ def run_consultation_turn(
     user_message: str,
     client: GeminiAdvisorClient,
     knowledge_context: str = "",
+    summary_mode: bool = False,
 ) -> tuple[ProjectState, AdvisorOutput, list[str]]:
     """
-    Executes the 7-step per-turn pipeline without mutating the original state on error.
+    Executes the per-turn pipeline without mutating the original state on error.
     Returns: (updated_state, advisor_output, flagged_ids)
     """
     working = state.model_copy(deep=True)
-    working.session.model_version = client.model_name
+    effective_summary_mode = summary_mode or _is_summary_request(user_message)
+
+    # Fast wrap-up path: synthesize existing project memory without mutating state
+    if effective_summary_mode:
+        if not knowledge_context:
+            knowledge_context, _ = retrieve_knowledge(working, user_message)
+
+        advice = client.generate_advice(
+            state=working,
+            user_message=user_message,
+            knowledge_context=knowledge_context,
+            flagged_ids=[],
+            summary_mode=True,
+        )
+        advice.questions = []
+        working.session.pending_questions = []
+        working.session.model_version = client.model_name
+        return working, advice, []
 
     # Step 1: Extract structured facts from user input
     extracted = client.extract_updates(working, user_message)
@@ -358,6 +434,7 @@ def run_consultation_turn(
         user_message=user_message,
         knowledge_context=knowledge_context,
         flagged_ids=flagged_ids,
+        summary_mode=False,
     )
 
     # Step 6: Validate references and apply new gaps, actions, and pending decisions
@@ -410,4 +487,5 @@ def run_consultation_turn(
         )
 
     working.session.pending_questions = advice.questions
+    working.session.model_version = client.model_name
     return working, advice, flagged_ids

@@ -7,12 +7,20 @@ from core.engine import invalidate_downstream, route_modules
 from core.llm_client import GeminiAdvisorClient, run_consultation_turn
 from core.schema import ProjectState
 from core.state_store import DATA_DIR, export_roadmap_markdown, load_state, save_state
+from core.ui_branding import (
+    inject_evida_styles,
+    render_compact_header,
+    render_welcome_footer,
+    render_welcome_top,
+)
 
 st.set_page_config(
-    page_title="Public Health R&D Advisor",
+    page_title="EVIDA — Evidence-driven Development Advisor",
     page_icon="🧬",
     layout="wide",
+    initial_sidebar_state="collapsed",
 )
+inject_evida_styles()
 
 MODULE_LABELS = {
     "M1": "M1 • Decision & Context",
@@ -39,6 +47,19 @@ STAGE_OPTIONS = [
 DATA_READINESS_OPTIONS = ["unknown", "poor", "partial", "ready"]
 GAP_STATUS_OPTIONS = ["open", "in_progress", "resolved", "deferred", "needs_review"]
 ACTION_STATUS_OPTIONS = ["proposed", "approved", "completed", "deferred", "needs_review"]
+
+SUMMARY_TRIGGER_TEXT = (
+    "Summarize everything we have established so far and conclude this consultation."
+)
+SUMMARY_PHRASES = (
+    "summarize everything",
+    "full summary",
+    "final summary",
+    "executive summary",
+    "wrap up",
+    "conclude this consultation",
+    "conclude the consultation",
+)
 
 
 # ---------- Local Chat Transcript Persistence ----------
@@ -73,6 +94,20 @@ def list_projects() -> list[str]:
     return ids or ["new_project"]
 
 
+def _reset_status_widget_keys() -> None:
+    """Clear cached selectbox keys so backend invalidations persist across reruns."""
+    for key in list(st.session_state.keys()):
+        if key.startswith(("gap_status_", "act_status_")):
+            del st.session_state[key]
+
+
+def _is_summary_request(text: str, button_clicked: bool = False) -> bool:
+    if button_clicked:
+        return True
+    lowered = text.lower()
+    return any(phrase in lowered for phrase in SUMMARY_PHRASES)
+
+
 @st.cache_resource
 def get_client() -> GeminiAdvisorClient:
     return GeminiAdvisorClient()
@@ -82,6 +117,7 @@ def switch_project(project_id: str) -> None:
     st.session_state.project_id = project_id
     st.session_state.state = load_state(project_id)
     st.session_state.messages = load_chat_history(project_id)
+    _reset_status_widget_keys()
 
 
 # ---------- Initialize Session State ----------
@@ -96,8 +132,8 @@ state: ProjectState = st.session_state.state
 # ---------- Sidebar: Project Management, Status & Export ----------
 
 with st.sidebar:
-    st.title("Public Health R&D Advisor")
-    st.caption("Methodological advisory prototype • Human-in-the-loop")
+    st.title("EVIDA")
+    st.caption("Evidence-driven Development Advisor • Human-in-the-loop")
 
     st.subheader("Project Workspace")
     existing_projects = list_projects()
@@ -149,62 +185,110 @@ with st.sidebar:
     )
 
 
-# ---------- Main Two-Column Layout ----------
+# ---------- Compact Header (Shown Once Consultation Starts) ----------
 
-chat_col, roadmap_col = st.columns([1.05, 1.15], gap="large")
+if st.session_state.messages:
+    render_compact_header()
+
+
+# ---------- Main Two-Column Layout (Enlarged Chat Panel) ----------
+
+chat_col, roadmap_col = st.columns([1.55, 1.0], gap="medium")
 
 
 # ========== LEFT PANEL: CONSULTATION CHAT ==========
 
 with chat_col:
-    st.subheader(f"Consultation — `{state.project.id}`")
+    user_input = None
+    conclude_clicked = False
 
-    chat_container = st.container(height=580)
-    with chat_container:
-        if not st.session_state.messages:
-            st.info(
-                "Describe your public health intervention, target context, available evidence, "
-                "or upcoming decision. You can start at any R&D stage."
+    if not st.session_state.messages:
+        with st.container(border=True):
+            render_welcome_top()
+            user_input = st.chat_input(
+                "Tell me about your public health project...",
+                key="welcome_chat_input",
+            )
+            render_welcome_footer()
+    else:
+        hdr_left, hdr_right = st.columns([2.2, 1.0], vertical_alignment="center")
+        with hdr_left:
+            st.caption(f"Active project: `{state.project.id}`")
+        with hdr_right:
+            conclude_clicked = st.button(
+                "Summarize & Conclude",
+                key="btn_summarize_conclude",
+                use_container_width=True,
+                help="Synthesize the full project state and wrap up without further clarifying questions.",
             )
 
-        for msg in st.session_state.messages:
-            with st.chat_message(msg["role"]):
-                st.markdown(msg["content"])
-                if msg.get("flagged_ids"):
-                    st.warning(
-                        "Flagged for review due to updated evidence/assumptions: "
-                        + ", ".join(f"`{fid}`" for fid in msg["flagged_ids"])
-                    )
-                if msg.get("warnings"):
-                    for w in msg["warnings"]:
-                        st.warning(f"Governance / Readiness Note: {w}")
-                if msg.get("questions"):
-                    st.markdown("**Next clarifying questions:**")
-                    for q in msg["questions"]:
-                        st.markdown(f"- {q}")
+        chat_container = st.container(height=640, border=True)
+        with chat_container:
+            for msg in st.session_state.messages:
+                with st.chat_message(msg["role"]):
+                    if msg.get("is_conclusion"):
+                        st.markdown("**Consultation Summary & Conclusion**")
+                    st.markdown(msg["content"])
+                    if msg.get("flagged_ids"):
+                        st.warning(
+                            "Flagged for review due to updated evidence/assumptions: "
+                            + ", ".join(f"`{fid}`" for fid in msg["flagged_ids"])
+                        )
+                    if msg.get("warnings"):
+                        for w in msg["warnings"]:
+                            st.warning(f"Governance / Readiness Note: {w}")
+                    if msg.get("questions"):
+                        st.markdown("**Next clarifying questions:**")
+                        for q in msg["questions"]:
+                            st.markdown(f"- {q}")
 
-    user_input = st.chat_input("Share project details, new evidence, or updated constraints...")
+        typed_input = st.chat_input(
+            "Share updates, new evidence, or type 'summarize everything' to conclude...",
+            key="active_chat_input",
+        )
+        if conclude_clicked:
+            user_input = SUMMARY_TRIGGER_TEXT
+        elif typed_input:
+            user_input = typed_input
 
     if user_input:
+        summary_mode = _is_summary_request(user_input, button_clicked=conclude_clicked)
         st.session_state.messages.append({"role": "user", "content": user_input})
         try:
             client = get_client()
-            with st.spinner("Extracting updates, routing modules, and preparing advice..."):
+            spinner_label = (
+                "Synthesizing complete project summary and conclusion..."
+                if summary_mode
+                else "Extracting updates, routing modules, and preparing advice..."
+            )
+            with st.spinner(spinner_label):
                 updated_state, advice, flagged_ids = run_consultation_turn(
                     state=state,
                     user_message=user_input,
                     client=client,
                 )
-            save_state(updated_state, f"Consultation turn: {user_input[:60]}")
+
+            questions_out = [] if summary_mode else list(advice.questions)
+            if summary_mode:
+                updated_state.session.pending_questions = []
+
+            log_label = (
+                "Consultation summary & conclusion"
+                if summary_mode
+                else f"Consultation turn: {user_input[:60]}"
+            )
+            save_state(updated_state, log_label)
             st.session_state.state = updated_state
+            _reset_status_widget_keys()
             st.session_state.messages.append(
                 {
                     "role": "assistant",
                     "content": advice.summary,
-                    "questions": advice.questions,
+                    "questions": questions_out,
                     "warnings": advice.warnings,
                     "flagged_ids": flagged_ids,
                     "source_ids": advice.source_ids,
+                    "is_conclusion": summary_mode,
                 }
             )
             save_chat_history(updated_state.project.id, st.session_state.messages)
@@ -313,6 +397,7 @@ with roadmap_col:
                         )
                         state.session.active_modules = route_modules(state, changed_ids={ev.id})
                         save_state(state, f"Manually superseded {ev.id} (flagged: {flagged})")
+                        _reset_status_widget_keys()
                         st.rerun()
 
         st.divider()
@@ -338,6 +423,7 @@ with roadmap_col:
                         )
                         state.session.active_modules = route_modules(state, changed_ids={asm.id})
                         save_state(state, f"Manually invalidated {asm.id} (flagged: {flagged})")
+                        _reset_status_widget_keys()
                         st.rerun()
 
     # --- Tab 3: Gaps & Actions (Editable Statuses) ---
